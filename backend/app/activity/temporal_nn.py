@@ -38,7 +38,13 @@ class TemporalNNRecognizer(BaseActivityRecognizer):
     def reset(self, track_id: int | None = None) -> None:
         pass
 
-    def recognize(self, track_id: int, pose_history: list[PoseResult]) -> ActivityResult:
+    def recognize(
+        self,
+        track_id: int,
+        pose_history: list[PoseResult],
+        *,
+        smile_confidence: float = 0.0,
+    ) -> ActivityResult:
         if self._model is None:
             return ActivityResult(label="unknown", confidence=0.0, track_id=track_id)
         # Future: convert pose_history to tensor, run inference

@@ -11,7 +11,13 @@ class BaseActivityRecognizer(ABC):
     """Interface for activity recognition backends."""
 
     @abstractmethod
-    def recognize(self, track_id: int, pose_history: list[PoseResult]) -> ActivityResult:
+    def recognize(
+        self,
+        track_id: int,
+        pose_history: list[PoseResult],
+        *,
+        smile_confidence: float = 0.0,
+    ) -> ActivityResult:
         """Recognize activity from a temporal window of pose results."""
 
     @abstractmethod

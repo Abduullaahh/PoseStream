@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { FrameResult } from "../types";
+import { describeActivity } from "../utils/descriptions";
 
 interface VideoCanvasProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -15,11 +16,17 @@ const ACTIVITY_COLORS: Record<string, string> = {
   waving: "#06b6d4",
   raising_hand: "#14b8a6",
   falling: "#dc2626",
+  drinking: "#f97316",
+  using_phone: "#6366f1",
+  typing: "#0ea5e9",
+  using_laptop: "#0284c7",
+  smiling: "#ec4899",
+  picking_up_backpack: "#8b5cf6",
   unknown: "#6b7280",
 };
 
-function formatActivity(label: string): string {
-  return label.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function truncateLabel(text: string, maxLen = 42): string {
+  return text.length <= maxLen ? text : `${text.slice(0, maxLen - 1)}…`;
 }
 
 export function VideoCanvas({ videoRef, result }: VideoCanvasProps) {
@@ -40,7 +47,8 @@ export function VideoCanvas({ videoRef, result }: VideoCanvasProps) {
 
       if (result?.persons) {
         for (const person of result.persons) {
-          const { bbox, track_id, activity, activity_confidence } = person;
+          const { bbox, track_id, activity, activity_confidence, activity_description } =
+            person;
           const color = ACTIVITY_COLORS[activity] ?? "#6b7280";
 
           // Bounding box
@@ -54,7 +62,10 @@ export function VideoCanvas({ videoRef, result }: VideoCanvasProps) {
           );
 
           // Label background
-          const label = `#${track_id} ${formatActivity(activity)} (${(activity_confidence * 100).toFixed(0)}%)`;
+          const description = describeActivity(activity, activity_description);
+          const label = truncateLabel(
+            `#${track_id} ${description} (${(activity_confidence * 100).toFixed(0)}%)`
+          );
           ctx.font = "bold 14px system-ui, sans-serif";
           const textW = ctx.measureText(label).width;
           const labelY = Math.max(bbox.y1 - 8, 16);

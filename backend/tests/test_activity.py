@@ -71,6 +71,65 @@ def test_walking_motion_detection() -> None:
     assert result.label in ("walking", "running", "standing", "unknown")
 
 
+def test_closeup_waving_detection() -> None:
+    """Webcam-style wave: hand at face height with side-to-side motion."""
+    recognizer = HeuristicRecognizer()
+    poses = []
+    wrist_xs = [300, 340, 300, 360, 300]
+    for x in wrist_xs:
+        kps = [Keypoint(x=0, y=0, confidence=0.0)] * 17
+        kps[0] = Keypoint(x=320, y=120, confidence=0.95)
+        kps[5] = Keypoint(x=240, y=220, confidence=0.95)
+        kps[6] = Keypoint(x=400, y=220, confidence=0.95)
+        kps[7] = Keypoint(x=260, y=180, confidence=0.9)
+        kps[9] = Keypoint(x=x, y=160, confidence=0.9)  # wrist near face
+        poses.append(PoseResult(keypoints=kps))
+    result = recognizer.recognize(8, poses)
+    assert result.label in ("waving", "raising_hand")
+
+
+def test_closeup_drinking_detection() -> None:
+    recognizer = HeuristicRecognizer()
+    kps = [Keypoint(x=0, y=0, confidence=0.0)] * 17
+    kps[0] = Keypoint(x=320, y=120, confidence=0.95)
+    kps[5] = Keypoint(x=240, y=220, confidence=0.95)
+    kps[6] = Keypoint(x=400, y=220, confidence=0.95)
+    kps[9] = Keypoint(x=310, y=130, confidence=0.9)  # wrist at mouth
+    poses = [PoseResult(keypoints=kps)] * 5
+    result = recognizer.recognize(9, poses)
+    assert result.label in ("drinking", "eating")
+
+
+def test_smile_signal_overrides_sitting() -> None:
+    recognizer = HeuristicRecognizer()
+    poses = []
+    for _ in range(5):
+        kps = [Keypoint(x=0, y=0, confidence=0.0)] * 17
+        kps[0] = Keypoint(x=320, y=120, confidence=0.95)
+        kps[5] = Keypoint(x=240, y=220, confidence=0.95)
+        kps[6] = Keypoint(x=400, y=220, confidence=0.95)
+        poses.append(PoseResult(keypoints=kps))
+    result = recognizer.recognize(10, poses, smile_confidence=0.7)
+    assert result.label == "smiling"
+
+
+def test_upper_body_only_is_not_unclear() -> None:
+    """Close-up framing (head + shoulders, hips out of frame) should still
+    classify instead of falling back to 'unknown'."""
+    recognizer = HeuristicRecognizer()
+    poses = []
+    for _ in range(5):
+        kps = [Keypoint(x=0, y=0, confidence=0.0)] * 17
+        kps[0] = Keypoint(x=320, y=120, confidence=0.95)   # nose
+        kps[5] = Keypoint(x=240, y=220, confidence=0.95)   # L shoulder
+        kps[6] = Keypoint(x=400, y=220, confidence=0.95)   # R shoulder
+        # hips/knees/ankles left at zero confidence (out of frame)
+        poses.append(PoseResult(keypoints=kps))
+    result = recognizer.recognize(7, poses)
+    assert result.label != "unknown"
+    assert result.confidence > 0.0
+
+
 def test_empty_history_returns_unknown() -> None:
     recognizer = HeuristicRecognizer()
     result = recognizer.recognize(5, [])

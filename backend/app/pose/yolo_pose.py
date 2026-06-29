@@ -56,8 +56,8 @@ class YOLOPoseEstimator(BasePoseEstimator):
         offset_x, offset_y = 0.0, 0.0
         if bbox is not None:
             x1, y1, x2, y2 = bbox
-            pad_w = (x2 - x1) * 0.1
-            pad_h = (y2 - y1) * 0.1
+            pad_w = (x2 - x1) * 0.15
+            pad_h = (y2 - y1) * 0.2
             h, w = frame.shape[:2]
             cx1 = max(0, int(x1 - pad_w))
             cy1 = max(0, int(y1 - pad_h))

@@ -70,7 +70,7 @@ Copy `backend/.env.example` to `backend/.env`:
 
 ## Supported Activities
 
-standing, sitting, walking, running, jumping, waving, raising_hand, falling, typing, using_laptop, using_phone, drinking, eating, reading, writing, sleeping, exercising, push_ups, squats, stretching
+standing, sitting, walking, running, jumping, waving, raising_hand, falling, typing, using_laptop, using_phone, drinking, eating, reading, writing, sleeping, exercising, push_ups, squats, stretching, smiling, picking_up_backpack
 
 ## Tech Stack
 

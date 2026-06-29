@@ -96,6 +96,7 @@ class PersonResult(BaseModel):
     detection_confidence: float
     activity: str
     activity_confidence: float
+    activity_description: str = ""
     keypoints: Optional[list[Keypoint]] = None
 
 

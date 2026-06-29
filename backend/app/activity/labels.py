@@ -23,5 +23,7 @@ ACTIVITY_LABELS: list[str] = [
     "push_ups",
     "squats",
     "stretching",
+    "smiling",
+    "picking_up_backpack",
     "unknown",
 ]

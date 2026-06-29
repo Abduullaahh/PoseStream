@@ -60,6 +60,7 @@ def test_frame_result_to_dict() -> None:
                 detection_confidence=0.9,
                 activity="standing",
                 activity_confidence=0.75,
+                activity_description="Person is standing.",
             )
         ],
         fps=25.0,
@@ -68,6 +69,7 @@ def test_frame_result_to_dict() -> None:
     d = result.to_dict()
     assert d["frame_id"] == 1
     assert d["persons"][0]["activity"] == "standing"
+    assert d["persons"][0]["activity_description"] == "Person is standing."
     assert d["fps"] == 25.0
 
 

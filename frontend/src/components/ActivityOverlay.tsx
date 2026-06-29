@@ -1,11 +1,8 @@
 import type { FrameResult } from "../types";
+import { describeActivity } from "../utils/descriptions";
 
 interface ActivityOverlayProps {
   result: FrameResult | null;
-}
-
-function formatActivity(label: string): string {
-  return label.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function ActivityOverlay({ result }: ActivityOverlayProps) {
@@ -19,12 +16,14 @@ export function ActivityOverlay({ result }: ActivityOverlayProps) {
 
   return (
     <div className="activity-panel">
-      <h3>Detected Activities</h3>
+      <h3>Activity Descriptions</h3>
       <ul>
         {result.persons.map((p) => (
           <li key={p.track_id} className="activity-item">
             <span className="track-id">Person #{p.track_id}</span>
-            <span className="activity-label">{formatActivity(p.activity)}</span>
+            <span className="activity-label">
+              {describeActivity(p.activity, p.activity_description)}
+            </span>
             <span className="confidence">
               {(p.activity_confidence * 100).toFixed(0)}%
             </span>

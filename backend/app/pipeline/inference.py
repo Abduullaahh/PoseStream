@@ -8,6 +8,8 @@ from typing import Optional
 import cv2
 import numpy as np
 
+from app.activity.descriptions import describe_activity
+from app.activity.expression import ExpressionDetector
 from app.activity.factory import create_activity_recognizer
 from app.activity.track_state import TrackState
 from app.config import Settings, get_settings
@@ -31,6 +33,7 @@ class InferencePipeline:
         self._tracker = ByteTrackTracker(self._settings)
         self._pose_estimator = create_pose_estimator(self._settings)
         self._activity_recognizer = create_activity_recognizer(self._settings)
+        self._expression_detector = ExpressionDetector()
         self._track_states: dict[int, TrackState] = {}
         self._frame_count = 0
         self._last_fps: float = 0.0
@@ -97,9 +100,17 @@ class InferencePipeline:
                 pose.track_id = track.track_id
                 state.add_pose(pose)
 
-            # Activity recognition from pose history
+            # Activity recognition from pose history (+ optional smile signal)
+            smile_conf = 0.0
+            if pose is not None:
+                smile_conf = self._expression_detector.smile_confidence(
+                    scaled, track.bbox, pose
+                )
+
             activity = self._activity_recognizer.recognize(
-                track.track_id, state.get_pose_list()
+                track.track_id,
+                state.get_pose_list(),
+                smile_confidence=smile_conf,
             )
             state.last_activity = activity
 
@@ -110,6 +121,7 @@ class InferencePipeline:
                     detection_confidence=track.confidence,
                     activity=activity.label,
                     activity_confidence=activity.confidence,
+                    activity_description=describe_activity(activity.label),
                     keypoints=pose.keypoints if pose else None,
                 )
             )

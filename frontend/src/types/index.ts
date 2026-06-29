@@ -18,6 +18,7 @@ export interface PersonResult {
   detection_confidence: number;
   activity: string;
   activity_confidence: number;
+  activity_description?: string;
   keypoints?: Keypoint[];
 }
 
