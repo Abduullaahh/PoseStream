@@ -1,0 +1,23 @@
+# --- Web / API ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+websockets==14.1
+python-multipart==0.0.20
+
+# --- Config ---
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# --- Vision / ML ---
+# torch is expected to be installed already (CPU or CUDA build).
+# See: https://pytorch.org/get-started/locally/
+ultralytics==8.3.58       # YOLO11 detection + pose + ByteTrack
+opencv-python==4.10.0.84
+numpy==2.2.1
+pillow==11.0.0
+
+# --- Optional pose backend (may not have wheels on Python 3.13) ---
+# mediapipe==0.10.18      # uncomment if a compatible wheel is available
+
+# --- Dev / test ---
+pytest==8.3.4
